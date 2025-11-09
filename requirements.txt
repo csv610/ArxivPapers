@@ -1,0 +1,26 @@
+# ArXiv Papers - Core Dependencies
+
+# Required dependencies
+arxiv>=2.0.0          # arXiv API Python client - handles all API communication
+
+# Optional dependencies for development/testing
+# Uncomment as needed
+
+# Testing
+# pytest>=7.0.0        # Modern testing framework (alternative to unittest)
+# pytest-cov>=4.0.0    # Coverage plugin for pytest
+# coverage>=7.0.0      # Code coverage measurement
+
+# Code quality
+# black>=23.0.0        # Code formatter
+# flake8>=6.0.0        # Linter
+# pylint>=2.16.0       # Code analyzer
+# mypy>=1.0.0          # Static type checker
+
+# Documentation
+# sphinx>=5.0.0        # Documentation generator
+# sphinx-rtd-theme>=1.0.0  # ReadTheDocs theme
+
+# Development
+# ipython>=8.0.0       # Enhanced interactive shell
+# jupyter>=1.0.0       # Jupyter notebook
