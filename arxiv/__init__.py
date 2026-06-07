@@ -12,7 +12,7 @@ Example:
     >>> filepath = handler.download_paper(papers[0])
 """
 
-from arxiv_papers import ArxivPapers
+from .arxiv_papers import ArxivPapers
 
 __version__ = "1.0.0"
 __author__ = "Chaman Singh Verma"

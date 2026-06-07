@@ -19,8 +19,11 @@ from time import sleep
 from typing import List, Optional, Dict, Any
 from datetime import datetime
 
-# Module-level logger configured once to avoid handler duplication
+# Module-level logger configured once to avoid handler duplication.
+# propagation is False so library log messages don't duplicate when
+# the application also configures root logger handlers (e.g. via basicConfig).
 logger = logging.getLogger(__name__)
+logger.propagate = False
 if not logger.handlers:
     handler = logging.StreamHandler()
     formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
@@ -93,7 +96,7 @@ class ArxivPapers:
             self.logger.info(f"Initializing arXiv client with {self.delay_seconds}s delay...")
             self.client = arxiv.Client(delay_seconds=self.delay_seconds)
             self.logger.info("arXiv client initialized successfully")
-        except (OSError, IOError, TypeError, ValueError) as e:
+        except (OSError, TypeError, ValueError) as e:
             self.logger.error(f"Failed to initialize arXiv client: {e}")
             raise
         except Exception as e:
@@ -120,6 +123,9 @@ class ArxivPapers:
                 self.logger.debug("Download directory write permission verified")
             except PermissionError as e:
                 self.logger.error(f"No write permission for {self.download_dir}: {e}")
+                raise
+            except OSError as e:
+                self.logger.error(f"Failed to verify write permissions: {e}")
                 raise
 
         except PermissionError as e:

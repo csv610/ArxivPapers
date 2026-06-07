@@ -58,7 +58,6 @@ setup(
         "search",
         "machine-learning",
     ],
-    py_modules=["arxiv_papers"],
     python_requires=">=3.9",
     install_requires=[
         "arxiv>=2.0.0",
@@ -79,7 +78,7 @@ setup(
     },
     entry_points={
         "console_scripts": [
-            "arxiv-search=search_arxiv_articles:main",
+            "arxiv-search=arxiv.search_arxiv_articles:main",
         ],
     },
     include_package_data=True,

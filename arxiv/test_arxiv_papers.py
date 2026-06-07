@@ -10,6 +10,7 @@ import logging
 from datetime import datetime
 import sys
 
+import arxiv
 from arxiv_papers import ArxivPapers
 
 
@@ -138,14 +139,35 @@ class TestArxivPapersSearch(unittest.TestCase):
                 self.assertEqual(call_kwargs['max_results'], 15)
 
     def test_search_api_error_handling(self):
-        """Test handling of arxiv API errors."""
-        import arxiv
-
+        """Test handling of arxiv API errors (non-rate-limit)."""
         with patch.object(self.papers_handler.client, 'results') as mock_results:
             mock_results.side_effect = arxiv.HTTPError("http://test.com", 3, 503)
 
             with self.assertRaises(arxiv.HTTPError):
                 self.papers_handler.search("test query")
+
+    def test_search_rate_limit_retry_success(self):
+        """Test that rate limit (429) triggers retry and eventually succeeds."""
+        mock_result = Mock()
+        mock_result.title = "Retried Paper"
+
+        with patch.object(self.papers_handler.client, 'results') as mock_results:
+            mock_results.side_effect = [
+                arxiv.HTTPError("http://test.com", 3, 429),
+                arxiv.HTTPError("http://test.com", 3, 429),
+                [mock_result],
+            ]
+            results = self.papers_handler.search("test query", max_retries=3)
+            self.assertEqual(len(results), 1)
+            self.assertEqual(results[0], mock_result)
+
+    def test_search_rate_limit_exhausted(self):
+        """Test that rate limit raises after exhausting all retries."""
+        with patch.object(self.papers_handler.client, 'results') as mock_results:
+            mock_results.side_effect = arxiv.HTTPError("http://test.com", 3, 429)
+
+            with self.assertRaises(arxiv.HTTPError):
+                self.papers_handler.search("test query", max_retries=3)
 
     def test_search_unexpected_error_handling(self):
         """Test handling of unexpected errors during search."""
@@ -206,7 +228,7 @@ class TestArxivPapersDetails(unittest.TestCase):
         mock_paper = self.create_mock_paper(summary=long_summary)
         details = self.papers_handler.get_paper_details(mock_paper)
 
-        self.assertEqual(len(details['summary']), 303)  # 300 + "..."
+        self.assertEqual(len(details['summary']), 300 + 3)  # 300 chars + "..."
         self.assertTrue(details['summary'].endswith("..."))
 
     def test_get_paper_details_short_summary(self):
